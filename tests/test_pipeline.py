@@ -952,5 +952,93 @@ class TestXPublisherWeeklyAudit(unittest.TestCase):
             self.assertIsNone(xp.post_tweet("test 429", oauth_session_cls=_ErrOAuth))
 
 
+class TestExecutionStatusSeparation(unittest.TestCase):
+    """(j) Separate EXECUTABLE fills from NO_FILL picks in ledger, weekly archive, and Telegram."""
+
+    def test_weekly_metrics_separate_executable_from_no_fill(self):
+        import telegram_alerts as ta
+
+        picks = [
+            {
+                "date": "2026-11-28 15:00:00", "league": "La Liga",
+                "home": "Real Madrid", "away": "Alaves", "market": "DNB Home", "selection_side": "HOME",
+                "calibrated_prob": 0.89, "min_odds": 1.19, "market_odds": None, "closing_odds": 1.04,
+                "stake_pct": 0.02, "status": "LOSS", "score": "1-2",
+            },
+            {
+                "date": "2026-11-29 20:00:00", "league": "La Liga",
+                "home": "Real Sociedad", "away": "Sevilla", "market": "DNB Home", "selection_side": "HOME",
+                "calibrated_prob": 0.71, "min_odds": 1.48, "market_odds": None, "closing_odds": 1.57,
+                "stake_pct": 0.02, "status": "WIN", "score": "2-0",
+            },
+        ]
+        m = sla._compute_week_metrics_from_picks(picks)
+        self.assertEqual(picks[0]["execution_status"], "NO_FILL")
+        self.assertEqual(picks[1]["execution_status"], "EXECUTABLE")
+        self.assertEqual(m["executable_picks"], 1)
+        self.assertEqual(m["no_fill_picks"], 1)
+        self.assertEqual(m["executable_summary"]["settled_picks"], 1)
+        self.assertEqual(m["executable_summary"]["wins"], 1)
+        self.assertEqual(m["executable_summary"]["losses"], 0)
+        self.assertAlmostEqual(m["executable_summary"]["roi_pct"], 57.0, places=2)
+        self.assertAlmostEqual(m["executable_summary"]["kelly_bankroll_change_pct"], 1.14, places=2)
+
+        tg = ta.format_weekly_transparency_header({"current_week": {**m, "label": "2026-11-24 → 2026-11-30"}, "last_closed_week": None})
+        self.assertIn("منفّذة فعلياً", tg)
+        self.assertIn("لم يبلغ السعر", tg)
+
+    def test_record_approved_bets_tracks_and_upgrades_execution_status(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ledger_p = Path(tmp) / "ledger.csv"
+            sla.save_ledger_df(pd.DataFrame(columns=[
+                "date", "league", "home", "away", "market", "selection_side",
+                "p_calibrated", "min_odds", "market_odds", "live_best_odds",
+                "execution_status", "stake", "status", "result", "profit", "odds_source",
+            ]), ledger_p, is_v4=True)
+
+            df_run1 = pd.DataFrame([
+                {
+                    "date": "2026-12-06 15:00:00", "league": "La Liga", "home": "Sevilla", "away": "Getafe",
+                    "market": "DNB Home", "selection_side": "HOME", "p_calibrated": 0.72, "min_odds": 1.47,
+                    "market_odds": 1.47, "stake_kelly": 0.02, "odds_source": "",
+                    "live_best_odds": 1.35, "is_live_actionable": False,
+                },
+                {
+                    "date": "2026-12-06 17:30:00", "league": "EPL", "home": "Liverpool", "away": "Leeds",
+                    "market": "DNB Home", "selection_side": "HOME", "p_calibrated": 0.75, "min_odds": 1.41,
+                    "market_odds": 1.41, "stake_kelly": 0.02, "odds_source": "",
+                    "live_best_odds": 1.48, "is_live_actionable": True,
+                },
+            ])
+            added = am.record_approved_bets_to_ledger(df_run1, ledger_path=ledger_p)
+            self.assertEqual(added, 2)
+
+            df_loaded, _ = sla.load_ledger_normalized(ledger_p)
+            sev = df_loaded[df_loaded["home"] == "Sevilla"].iloc[0]
+            liv = df_loaded[df_loaded["home"] == "Liverpool"].iloc[0]
+            self.assertEqual(sev["execution_status"], "NO_FILL")
+            self.assertTrue(pd.isna(sev["market_odds"]))
+            self.assertAlmostEqual(float(sev["live_best_odds"]), 1.35, places=2)
+            self.assertEqual(liv["execution_status"], "EXECUTABLE")
+            self.assertAlmostEqual(float(liv["market_odds"]), 1.48, places=2)
+
+            # Second run: Sevilla odds improve above min_odds -> upgraded to EXECUTABLE without duplicating row
+            df_run2 = pd.DataFrame([
+                {
+                    "date": "2026-12-06 15:00:00", "league": "La Liga", "home": "Sevilla", "away": "Getafe",
+                    "market": "DNB Home", "selection_side": "HOME", "p_calibrated": 0.72, "min_odds": 1.47,
+                    "market_odds": 1.47, "stake_kelly": 0.02, "odds_source": "",
+                    "live_best_odds": 1.52, "is_live_actionable": True,
+                },
+            ])
+            added2 = am.record_approved_bets_to_ledger(df_run2, ledger_path=ledger_p)
+            self.assertEqual(added2, 0)
+            df_loaded2, _ = sla.load_ledger_normalized(ledger_p)
+            self.assertEqual(len(df_loaded2), 2)
+            sev2 = df_loaded2[df_loaded2["home"] == "Sevilla"].iloc[0]
+            self.assertEqual(sev2["execution_status"], "EXECUTABLE")
+            self.assertAlmostEqual(float(sev2["market_odds"]), 1.52, places=2)
+
+
 if __name__ == "__main__":
     unittest.main()

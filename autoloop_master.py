@@ -1135,7 +1135,7 @@ def fetch_and_evaluate_opportunities(
 def record_approved_bets_to_ledger(
     df_opps: pd.DataFrame, ledger_path: Path = Path(LEDGER)
 ) -> int:
-    """Persist newly approved live picks into paper_trading_ledger_2026.csv for future settlement."""
+    """Persist newly approved live picks into paper_trading_ledger_2026.csv with execution status."""
     if df_opps is None or df_opps.empty:
         return 0
     if not ledger_path.exists():
@@ -1146,17 +1146,22 @@ def record_approved_bets_to_ledger(
     df, is_v4 = load_ledger_normalized(ledger_path)
 
     existing_keys = set()
-    for _, r in df.iterrows():
-        existing_keys.add((
+    pending_idx_by_key: Dict[Tuple[str, str, str, str, str, str], int] = {}
+    for idx, r in df.iterrows():
+        key = (
             str(r.get("date", ""))[:10],
             str(r.get("league", "")),
             canonical_team_name(r.get("home", ""), str(r.get("league", ""))),
             canonical_team_name(r.get("away", ""), str(r.get("league", ""))),
             str(r.get("market", "")).strip(),
             str(r.get("selection_side", "") or "").strip().upper(),
-        ))
+        )
+        existing_keys.add(key)
+        if str(r.get("status", "PENDING")).strip().upper() == "PENDING":
+            pending_idx_by_key[key] = idx
 
     new_rows = []
+    updated_existing = 0
     for _, r in df_opps.iterrows():
         key = (
             str(r["date"])[:10],
@@ -1166,10 +1171,44 @@ def record_approved_bets_to_ledger(
             str(r["market"]).strip(),
             str(r.get("selection_side", "") or "").strip().upper(),
         )
+
+        live_best = pd.to_numeric(r.get("live_best_odds"), errors="coerce")
+        has_live = pd.notna(live_best) and float(live_best) > 1.0
+        is_act = bool(r.get("is_live_actionable")) if not pd.isna(r.get("is_live_actionable")) else False
+        is_pre_verified = str(r.get("odds_source", "")).strip() == "the-odds-api"
+
+        if is_pre_verified or is_act:
+            exec_status = "EXECUTABLE"
+            fill_odds = float(live_best) if (is_act and has_live) else pd.to_numeric(r.get("market_odds"), errors="coerce")
+            odds_src = "the-odds-api" if (pd.notna(fill_odds) and float(fill_odds) > 1.0) else ""
+        elif has_live:
+            exec_status = "NO_FILL"
+            fill_odds = np.nan
+            odds_src = ""
+        else:
+            exec_status = "PENDING_PRICE"
+            fill_odds = np.nan
+            odds_src = ""
+
         if key in existing_keys:
+            p_idx = pending_idx_by_key.get(key)
+            if p_idx is not None:
+                cur_exec = str(df.at[p_idx, "execution_status"] or "").strip().upper()
+                if exec_status == "EXECUTABLE" and cur_exec != "EXECUTABLE":
+                    df.at[p_idx, "execution_status"] = "EXECUTABLE"
+                    if pd.notna(fill_odds) and float(fill_odds) > 1.0:
+                        df.at[p_idx, "market_odds"] = round(float(fill_odds), 3)
+                        df.at[p_idx, "odds_source"] = "the-odds-api"
+                    if has_live:
+                        df.at[p_idx, "live_best_odds"] = round(float(live_best), 3)
+                    updated_existing += 1
+                elif exec_status == "NO_FILL" and cur_exec == "PENDING_PRICE" and has_live:
+                    df.at[p_idx, "execution_status"] = "NO_FILL"
+                    df.at[p_idx, "live_best_odds"] = round(float(live_best), 3)
+                    updated_existing += 1
             continue
+
         existing_keys.add(key)
-        is_verified = str(r.get("odds_source", "")).strip() == "the-odds-api"
         new_rows.append({
             "date": pd.to_datetime(str(r["date"])[:19]),
             "league": r["league"],
@@ -1179,16 +1218,18 @@ def record_approved_bets_to_ledger(
             "selection_side": r.get("selection_side", ""),
             "p_calibrated": r["p_calibrated"],
             "min_odds": r.get("min_odds", np.nan),
-            "market_odds": r["market_odds"] if is_verified else np.nan,
+            "market_odds": round(float(fill_odds), 3) if (pd.notna(fill_odds) and float(fill_odds) > 1.0) else np.nan,
+            "live_best_odds": round(float(live_best), 3) if has_live else np.nan,
+            "execution_status": exec_status,
             "stake": r.get("stake_kelly", 0.02),
             "status": "PENDING",
             "result": "",
             "profit": np.nan,
-            "odds_source": r.get("odds_source", "") if is_verified else "",
+            "odds_source": odds_src,
         })
 
-    if new_rows:
-        out = pd.concat([df, pd.DataFrame(new_rows)], ignore_index=True)
+    if new_rows or updated_existing:
+        out = pd.concat([df, pd.DataFrame(new_rows)], ignore_index=True) if new_rows else df
         save_ledger_df(out, ledger_path, is_v4=is_v4)
     return len(new_rows)
 
@@ -1403,6 +1444,15 @@ def export_public_json_bundle(
                 "live_pinnacle_odds": None if (l_pin is None or pd.isna(l_pin)) else round(float(l_pin), 2),
                 "live_ev_pct": None if (l_ev is None or pd.isna(l_ev)) else round(float(l_ev), 2),
                 "is_live_actionable": bool(l_act) if (l_act is not None and not pd.isna(l_act)) else False,
+                "execution_status": (
+                    "EXECUTABLE"
+                    if (l_act is not None and not pd.isna(l_act) and bool(l_act))
+                    else (
+                        "NO_FILL"
+                        if (l_best is not None and not pd.isna(l_best) and float(l_best) > 1.0)
+                        else "PENDING_PRICE"
+                    )
+                ),
                 "expected_goals": {
                     "home": round(float(r.get("lh", 0.0)), 3),
                     "away": round(float(r.get("la", 0.0)), 3),

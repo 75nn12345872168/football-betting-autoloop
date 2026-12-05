@@ -53,10 +53,14 @@ V4_LEDGER_COLUMNS: List[str] = [
     "Calibrated_Prob",
     "Min_Odds",
     "Market_Odds",
+    "Live_Best_Odds",
+    "Execution_Status",
     "Stake_Pct",
     "Result",
     "PnL_Units",
 ]
+
+VALID_EXECUTION_STATUSES = {"EXECUTABLE", "NO_FILL", "PENDING_PRICE"}
 
 
 def _parse_v4_result_cell(val: Any) -> Tuple[str, str]:
@@ -97,7 +101,11 @@ def load_ledger_normalized(ledger_path: Path) -> Tuple[pd.DataFrame, bool]:
         for _, r in raw.iterrows():
             st, sc = _parse_v4_result_cell(r.get("Result", "PENDING"))
             mo = pd.to_numeric(r.get("Market_Odds"), errors="coerce")
+            lbo = pd.to_numeric(r.get("Live_Best_Odds"), errors="coerce")
             has_real = pd.notna(mo) and float(mo) > 1.0
+            raw_exec = str(r.get("Execution_Status") or "").strip().upper()
+            if raw_exec not in VALID_EXECUTION_STATUSES:
+                raw_exec = "EXECUTABLE" if has_real else "PENDING_PRICE"
             rows.append({
                 "date": pd.to_datetime(r.get("Date"), errors="coerce"),
                 "league": str(r.get("League", "La Liga")),
@@ -108,6 +116,8 @@ def load_ledger_normalized(ledger_path: Path) -> Tuple[pd.DataFrame, bool]:
                 "p_calibrated": pd.to_numeric(r.get("Calibrated_Prob"), errors="coerce"),
                 "min_odds": pd.to_numeric(r.get("Min_Odds"), errors="coerce"),
                 "market_odds": mo,
+                "live_best_odds": lbo,
+                "execution_status": raw_exec,
                 "stake": float(pd.to_numeric(r.get("Stake_Pct"), errors="coerce") or 0.0),
                 "status": st,
                 "result": sc,
@@ -116,8 +126,8 @@ def load_ledger_normalized(ledger_path: Path) -> Tuple[pd.DataFrame, bool]:
             })
         cols = [
             "date", "league", "home", "away", "market", "selection_side",
-            "p_calibrated", "min_odds", "market_odds", "stake",
-            "status", "result", "profit", "odds_source",
+            "p_calibrated", "min_odds", "market_odds", "live_best_odds",
+            "execution_status", "stake", "status", "result", "profit", "odds_source",
         ]
         df = pd.DataFrame(rows, columns=cols)
     else:
@@ -130,6 +140,8 @@ def load_ledger_normalized(ledger_path: Path) -> Tuple[pd.DataFrame, bool]:
             ("odds_source", ""),
             ("stake", 0.0),
             ("market_odds", np.nan),
+            ("live_best_odds", np.nan),
+            ("execution_status", "PENDING_PRICE"),
             ("profit", np.nan),
             ("result", ""),
             ("status", "PENDING"),
@@ -143,11 +155,12 @@ def load_ledger_normalized(ledger_path: Path) -> Tuple[pd.DataFrame, bool]:
     df["selection_side"] = df["selection_side"].fillna("").astype(object)
     df["odds_source"] = df["odds_source"].fillna("").astype(object)
     df["status"] = df["status"].fillna("PENDING").astype(object)
+    df["execution_status"] = df["execution_status"].fillna("PENDING_PRICE").astype(object)
     return df, is_v4
 
 
 def save_ledger_df(df: pd.DataFrame, ledger_path: Path, is_v4: bool = True) -> None:
-    """Persist normalized ledger DataFrame cleanly in v4 12-column schema (or legacy if requested)."""
+    """Persist normalized ledger DataFrame cleanly in v4 schema (or legacy if requested)."""
     if not is_v4:
         df.to_csv(ledger_path, index=False)
         return
@@ -157,7 +170,11 @@ def save_ledger_df(df: pd.DataFrame, ledger_path: Path, is_v4: bool = True) -> N
         dt_val = r.get("date")
         dt_str = pd.to_datetime(dt_val).strftime("%Y-%m-%d %H:%M:%S") if pd.notna(dt_val) else ""
         mo = pd.to_numeric(r.get("market_odds"), errors="coerce")
+        lbo = pd.to_numeric(r.get("live_best_odds"), errors="coerce")
         has_real = str(r.get("odds_source", "")).strip() == "the-odds-api" and pd.notna(mo) and float(mo) > 1.0
+        exec_st = str(r.get("execution_status") or "").strip().upper()
+        if exec_st not in VALID_EXECUTION_STATUSES:
+            exec_st = "EXECUTABLE" if has_real else "PENDING_PRICE"
         out_rows.append({
             "Date": dt_str,
             "League": str(r.get("league", "")),
@@ -168,6 +185,8 @@ def save_ledger_df(df: pd.DataFrame, ledger_path: Path, is_v4: bool = True) -> N
             "Calibrated_Prob": "" if pd.isna(r.get("p_calibrated")) else round(float(r["p_calibrated"]), 4),
             "Min_Odds": "" if pd.isna(r.get("min_odds")) else round(float(r["min_odds"]), 2),
             "Market_Odds": round(float(mo), 3) if has_real else "",
+            "Live_Best_Odds": "" if (pd.isna(lbo) or float(lbo) <= 1.0) else round(float(lbo), 3),
+            "Execution_Status": exec_st,
             "Stake_Pct": round(float(pd.to_numeric(r.get("stake"), errors="coerce") or 0.0), 4),
             "Result": _format_v4_result_cell(r.get("status", "PENDING"), r.get("result", "")),
             "PnL_Units": "" if pd.isna(r.get("profit")) else round(float(r["profit"]), 4),
@@ -645,12 +664,48 @@ def lookup_closing_odds(
     return _extract_closing_odds_for_market(best_rec, market, selection_side)
 
 
+def resolve_pick_execution_status(pick: Dict[str, Any]) -> str:
+    """
+    Classify a pick's execution status as EXECUTABLE, NO_FILL, or PENDING_PRICE:
+      - Explicit EXECUTABLE / NO_FILL is preserved.
+      - Verified market_odds >= min_odds -> EXECUTABLE (below min_odds -> NO_FILL).
+      - Historical fallback using closing_odds vs min_odds -> EXECUTABLE / NO_FILL.
+    """
+    explicit = str(pick.get("execution_status") or "").strip().upper()
+    if explicit in ("EXECUTABLE", "NO_FILL"):
+        return explicit
+
+    def _pos(val: Any) -> Optional[float]:
+        if val is None or val == "":
+            return None
+        try:
+            f = float(val)
+            return f if (not pd.isna(f) and f > 1.0) else None
+        except (TypeError, ValueError):
+            return None
+
+    mkt_o = _pos(pick.get("market_odds"))
+    min_o = _pos(pick.get("min_odds"))
+    close_o = _pos(pick.get("closing_odds"))
+
+    if mkt_o is not None:
+        if min_o is None or mkt_o >= min_o:
+            return "EXECUTABLE"
+        return "NO_FILL"
+
+    if close_o is not None and min_o is not None:
+        return "EXECUTABLE" if close_o >= min_o else "NO_FILL"
+
+    return "PENDING_PRICE"
+
+
 def _compute_week_metrics_from_picks(picks: List[Dict[str, Any]]) -> Dict[str, Any]:
     """
     Compute weekly transparency metrics from normalized pick dicts:
       1. conservative_min_odds_roi_pct & kelly_bankroll_change_pct (Kelly-weighted on Min_Odds floor)
       2. flat_net_units & flat_roi_pct (flat 1u on Min_Odds floor for backtest parity)
       3. closing_odds_roi_pct (auto-populated when football-data.co.uk closing odds exist)
+      4. executable_summary & counts separating EXECUTABLE fills from NO_FILL / PENDING_PRICE picks
     """
     settled_statuses = {"WIN", "HALF WIN", "LOSS", "PUSH"}
     total_picks = len(picks)
@@ -673,11 +728,28 @@ def _compute_week_metrics_from_picks(picks: List[Dict[str, Any]]) -> Dict[str, A
     closing_kelly_staked = 0.0
     closing_sample_n = 0
 
+    exec_picks = 0
+    no_fill_picks = 0
+    pending_price_picks = 0
+    exec_wins = exec_half_wins = exec_losses = exec_pushes = exec_settled = 0
+    exec_kelly_pnl = exec_kelly_staked = exec_flat_units = 0.0
+    exec_flat_counted = 0
+
     for p in picks:
+        exec_st = resolve_pick_execution_status(p)
+        p["execution_status"] = exec_st
+        if exec_st == "EXECUTABLE":
+            exec_picks += 1
+        elif exec_st == "NO_FILL":
+            no_fill_picks += 1
+        else:
+            pending_price_picks += 1
+
         st = p["status"]
         if st not in settled_statuses:
             p["conservative_kelly_pnl_pct"] = None
             p["flat_pnl_units"] = None
+            p["executable_kelly_pnl_pct"] = None
             continue
 
         stake_pct = float(p.get("stake_pct") or 0.0)
@@ -712,6 +784,36 @@ def _compute_week_metrics_from_picks(picks: List[Dict[str, Any]]) -> Dict[str, A
                 closing_kelly_staked += stake_pct
                 closing_sample_n += 1
 
+        if exec_st == "EXECUTABLE":
+            real_odds = (
+                p.get("market_odds")
+                if (p.get("market_odds") and float(p["market_odds"]) > 1.0)
+                else c_odds
+            )
+            if real_odds is None or float(real_odds) <= 1.0:
+                real_odds = floor_odds
+            e_mult = _bet_pnl_multiplier(st, real_odds)
+            if e_mult is not None:
+                e_kelly_pnl = stake_pct * e_mult
+                exec_settled += 1
+                if st == "WIN":
+                    exec_wins += 1
+                elif st == "HALF WIN":
+                    exec_half_wins += 1
+                elif st == "LOSS":
+                    exec_losses += 1
+                elif st == "PUSH":
+                    exec_pushes += 1
+                exec_kelly_pnl += e_kelly_pnl
+                exec_kelly_staked += stake_pct
+                exec_flat_units += e_mult
+                exec_flat_counted += 1
+                p["executable_kelly_pnl_pct"] = round(e_kelly_pnl * 100.0, 3)
+            else:
+                p["executable_kelly_pnl_pct"] = None
+        else:
+            p["executable_kelly_pnl_pct"] = None
+
     kelly_bankroll_change_pct = round(kelly_pnl_frac * 100.0, 2)
     conservative_roi_pct = (
         round((kelly_pnl_frac / kelly_staked_frac) * 100.0, 2)
@@ -726,6 +828,23 @@ def _compute_week_metrics_from_picks(picks: List[Dict[str, Any]]) -> Dict[str, A
     closing_roi_pct = (
         round((closing_kelly_pnl / closing_kelly_staked) * 100.0, 2)
         if closing_kelly_staked > 0
+        else None
+    )
+
+    exec_decisive = exec_wins + exec_half_wins + exec_losses
+    exec_hit_rate = (
+        round(((exec_wins + 0.5 * exec_half_wins) / exec_decisive) * 100.0, 2)
+        if exec_decisive > 0
+        else 0.0
+    )
+    exec_roi_pct = (
+        round((exec_kelly_pnl / exec_kelly_staked) * 100.0, 2)
+        if exec_kelly_staked > 0
+        else None
+    )
+    exec_flat_roi_pct = (
+        round((exec_flat_units / exec_flat_counted) * 100.0, 2)
+        if exec_flat_counted > 0
         else None
     )
 
@@ -758,6 +877,22 @@ def _compute_week_metrics_from_picks(picks: List[Dict[str, Any]]) -> Dict[str, A
         "flat_roi_pct": flat_roi_pct,
         "closing_odds_roi_pct": closing_roi_pct,
         "closing_odds_sample_n": closing_sample_n,
+        "executable_picks": exec_picks,
+        "no_fill_picks": no_fill_picks,
+        "pending_price_picks": pending_price_picks,
+        "executable_summary": {
+            "settled_picks": exec_settled,
+            "wins": exec_wins,
+            "half_wins": exec_half_wins,
+            "losses": exec_losses,
+            "pushes": exec_pushes,
+            "hit_rate_percent": exec_hit_rate,
+            "total_staked_pct": round(exec_kelly_staked * 100.0, 2),
+            "kelly_bankroll_change_pct": round(exec_kelly_pnl * 100.0, 2),
+            "roi_pct": exec_roi_pct,
+            "flat_net_units": round(exec_flat_units, 4),
+            "flat_roi_pct": exec_flat_roi_pct,
+        },
     }
 
 
@@ -810,7 +945,11 @@ def build_weekly_transparency_and_archive(
             p_cal = pd.to_numeric(r.get("p_calibrated"), errors="coerce")
             min_o = pd.to_numeric(r.get("min_odds"), errors="coerce")
             mkt_o = pd.to_numeric(r.get("market_odds"), errors="coerce")
+            lbo = pd.to_numeric(r.get("live_best_odds"), errors="coerce")
             has_real = str(r.get("odds_source", "")).strip() == "the-odds-api" and pd.notna(mkt_o) and float(mkt_o) > 1.0
+            raw_exec = str(r.get("execution_status") or "").strip().upper()
+            if raw_exec not in VALID_EXECUTION_STATUSES:
+                raw_exec = "EXECUTABLE" if has_real else "PENDING_PRICE"
             stake_pct = float(pd.to_numeric(r.get("stake"), errors="coerce") or 0.0)
             status = str(r.get("status", "PENDING") or "PENDING").strip().upper()
             score = str(r.get("result", "") or "").strip()
@@ -829,11 +968,14 @@ def build_weekly_transparency_and_archive(
                 "calibrated_prob": None if pd.isna(p_cal) else round(float(p_cal), 4),
                 "min_odds": None if pd.isna(min_o) else round(float(min_o), 2),
                 "market_odds": round(float(mkt_o), 3) if has_real else None,
+                "live_best_odds": None if (pd.isna(lbo) or float(lbo) <= 1.0) else round(float(lbo), 3),
                 "closing_odds": c_odds,
+                "execution_status": raw_exec,
                 "stake_pct": round(stake_pct, 4),
                 "status": status,
                 "score": score,
             }
+            pick_rec["execution_status"] = resolve_pick_execution_status(pick_rec)
             if mw_id not in grouped_picks:
                 grouped_picks[mw_id] = (mw, [])
             grouped_picks[mw_id][1].append(pick_rec)
@@ -857,6 +999,7 @@ def build_weekly_transparency_and_archive(
                 )
                 if c_odds is not None:
                     p["closing_odds"] = c_odds
+            p["execution_status"] = resolve_pick_execution_status(p)
         metrics = _compute_week_metrics_from_picks(picks)
         metrics["archive_status"] = "CLOSED_ARCHIVED"
         merged_weeks[mw_id] = {

@@ -56,10 +56,22 @@ def _format_week_line(wk: Dict[str, Any], prefix: str) -> str:
     close_txt = f" | Closing ROI: <b>{float(close_roi):+.2f}%</b>" if close_roi is not None else ""
     push_txt = f" / {pushes}P" if pushes > 0 else ""
     pend_txt = f" ({pending} معلّقة)" if pending > 0 else ""
+    exec_sum = wk.get("executable_summary") or {}
+    exec_n = int(exec_sum.get("settled_picks", 0) or 0)
+    no_fill_n = int(wk.get("no_fill_picks", 0) or 0)
+    exec_roi = exec_sum.get("roi_pct")
+    exec_txt = ""
+    if exec_n > 0 and exec_roi is not None:
+        exec_txt = (
+            f" | منفّذة فعلياً: <b>{exec_n}</b> (ROI <b>{float(exec_roi):+.2f}%</b>)"
+            f" / لم يبلغ السعر: <b>{no_fill_n}</b>"
+        )
+    elif no_fill_n > 0:
+        exec_txt = f" | منفّذة فعلياً: <b>0</b> / لم يبلغ السعر: <b>{no_fill_n}</b>"
     return (
         f"{icon} <b>{prefix}</b> (<code>{label}</code>): "
         f"<b>{st_ar} {kelly_chg:+.2f}%</b> رأس مال Kelly | "
-        f"<b>{flat_u:+.2f}u</b> ثابت{roi_txt}{close_txt} "
+        f"<b>{flat_u:+.2f}u</b> ثابت{roi_txt}{close_txt}{exec_txt} "
         f"[{wins}W/{half_wins}HW/{losses}L{push_txt}{pend_txt}]"
     )
 
