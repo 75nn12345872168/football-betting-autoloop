@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-07T22:31:31.797918+00:00",
+  "generated_at": "2026-12-08T17:44:30.610368+00:00",
   "engine_version": "v4-alpha-promoted",
   "matchweek_window_rule": "Tue 00:00 UTC – Mon 23:59 UTC",
   "valuation_basis": "Conservative Min Odds Floor (+6% EV Margin) · Kelly Weighted",
@@ -247,10 +247,10 @@
     }
   ],
   "settlement": {
-    "cutoff": "2026-12-07 00:00:00",
-    "pending_before": 20,
-    "eligible_played": 16,
-    "settled_now": 16,
+    "cutoff": "2026-12-08 00:00:00",
+    "pending_before": 13,
+    "eligible_played": 0,
+    "settled_now": 0,
     "result_not_found": 0,
     "ambiguous_average": 0,
     "pending_after": 13,

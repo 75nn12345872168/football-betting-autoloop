@@ -3,68 +3,14 @@
 🟢 <b>آخر جولة مؤرشفة</b> (<code>2026-12-01 → 2026-12-07</code>): <b>ربح +1.74%</b> رأس مال Kelly | <b>+0.89u</b> ثابت | ROI(Min Odds): <b>+6.38%</b> | Closing ROI: <b>-3.29%</b> | منفّذة فعلياً: <b>4</b> (ROI <b>+40.84%</b>) / لم يبلغ السعر: <b>17</b> [15W/0HW/5L / 1P]
 
 📊 <b>تسوية الجولة وإحصائيات النتائج الحقيقية</b>
-• الصفقات المسوّاة حديثاً: <b>16</b>
+• الصفقات المسوّاة حديثاً: <b>0</b>
 • سجل النتائج الفعلية (27 صفقة): <b>19 فوز / 0 نصف فوز / 8 خسارة</b> (الدقة: <b>70.4%</b>)
 • العائد المالي المؤكد (ROI | 2 صفقة): <b>+52.08%</b> (+0.014 وحدة)
 • العمليات المعلقة: <b>13</b>
-• معايرة MLE: <code>Epl: μH=1.53 μA=1.24 ρ=-0.065 (fitted) | La Liga: μH=1.56 μA=1.25 ρ=-0.028 (cached) | Serie A: μH=1.45 μA=1.25 ρ=0.035 (fitted)</code>
-• تدقيق الناقد: <code>9 معتمدة / 47 مرفوضة / 3 مكررة (هامش أمان +6% | المحفظة: matchday-cap applied x1)</code>
+• معايرة MLE: <code>Epl: μH=1.53 μA=1.24 ρ=-0.065 (fitted) | La Liga: μH=1.59 μA=1.27 ρ=-0.032 (cached) | Serie A: μH=1.45 μA=1.25 ρ=0.035 (fitted)</code>
+• تدقيق الناقد: <code>0 معتمدة / 46 مرفوضة / 12 مكررة (هامش أمان +6% | المحفظة: matchday-cap applied x1)</code>
 
 🚀 <b>توصيات النموذج المعايَر للجولة القادمة</b>
-• <b>2026-12-11 | Serie A</b>
-  ⚽ Udinese vs Frosinone
-  🎯 <b>Over 2.5</b> | الثقة المعايَرة <b>62.4%</b> → الحد الأدنى ≥ <b>1.70</b> <i>(+6% أمان)</i>
-  📡 السعر الحي: <b>1.49</b> @ <b>Betsson</b> | EV حي: <code>-7.0%</code> | ⏳ <b>WAIT FOR ODDS</b>
-  💼 حجم الرهان المقترح: <b>2.00%</b>
-
-• <b>2026-12-13 | La Liga</b>
-  ⚽ Atletico Madrid vs Valencia
-  🎯 <b>DNB Home [HOME]</b> | الثقة المعايَرة <b>77.8%</b> → الحد الأدنى ≥ <b>1.36</b> <i>(+6% أمان)</i>
-  📡 السعر الحي: <b>1.10</b> @ <b>1xBet</b> | Pinnacle: <code>1.10</code> | EV حي: <code>-14.4%</code> | ⏳ <b>WAIT FOR ODDS</b>
-  💼 حجم الرهان المقترح: <b>1.50%</b>
-
-• <b>2026-12-13 | Serie A</b>
-  ⚽ Inter vs Torino
-  🎯 <b>DNB Home [HOME]</b> | الثقة المعايَرة <b>89.0%</b> → الحد الأدنى ≥ <b>1.19</b> <i>(+6% أمان)</i>
-  📡 السعر الحي: <b>1.09</b> @ <b>Matchbook</b> | Pinnacle: <code>1.06</code> | EV حي: <code>-3.0%</code> | ⏳ <b>WAIT FOR ODDS</b>
-  💼 حجم الرهان المقترح: <b>1.50%</b>
-
-• <b>2026-12-13 | EPL</b>
-  ⚽ Arsenal vs Bournemouth
-  🎯 <b>DNB Home [HOME]</b> | الثقة المعايَرة <b>78.6%</b> → الحد الأدنى ≥ <b>1.35</b> <i>(+6% أمان)</i>
-  📡 السعر الحي: <b>1.25</b> @ <b>1xBet</b> | Pinnacle: <code>1.23</code> | EV حي: <code>-1.8%</code> | ⏳ <b>WAIT FOR ODDS</b>
-  💼 حجم الرهان المقترح: <b>1.50%</b>
-
-• <b>2026-12-13 | EPL</b>
-  ⚽ Brighton vs Everton
-  🎯 <b>DNB Home [HOME]</b> | الثقة المعايَرة <b>74.1%</b> → الحد الأدنى ≥ <b>1.43</b> <i>(+6% أمان)</i>
-  📡 السعر الحي: <b>1.31</b> @ <b>Matchbook</b> | Pinnacle: <code>1.28</code> | EV حي: <code>-3.0%</code> | ⏳ <b>WAIT FOR ODDS</b>
-  💼 حجم الرهان المقترح: <b>1.50%</b>
-
-• <b>2026-12-13 | La Liga</b>
-  ⚽ Real Sociedad vs Getafe
-  🎯 <b>DNB Home [HOME]</b> | الثقة المعايَرة <b>72.3%</b> → الحد الأدنى ≥ <b>1.47</b> <i>(+6% أمان)</i>
-  📡 السعر الحي: <b>1.27</b> @ <b>1xBet</b> | Pinnacle: <code>1.22</code> | EV حي: <code>-8.2%</code> | ⏳ <b>WAIT FOR ODDS</b>
-  💼 حجم الرهان المقترح: <b>1.50%</b>
-
-• <b>2026-12-13 | La Liga</b>
-  ⚽ Real Madrid vs Osasuna
-  🎯 <b>DNB Home [HOME]</b> | الثقة المعايَرة <b>87.0%</b> → الحد الأدنى ≥ <b>1.22</b> <i>(+6% أمان)</i>
-  📡 السعر الحي: <b>1.05</b> @ <b>Matchbook</b> | Pinnacle: <code>1.03</code> | EV حي: <code>-8.6%</code> | ⏳ <b>WAIT FOR ODDS</b>
-  💼 حجم الرهان المقترح: <b>1.50%</b>
-
-• <b>2026-12-14 | Serie A</b>
-  ⚽ Atalanta vs Genoa
-  🎯 <b>DNB Home [HOME]</b> | الثقة المعايَرة <b>71.9%</b> → الحد الأدنى ≥ <b>1.47</b> <i>(+6% أمان)</i>
-  📡 السعر الحي: <b>1.40</b> @ <b>1xBet</b> | Pinnacle: <code>1.36</code> | EV حي: <code>+0.7%</code> | ⏳ <b>WAIT FOR ODDS</b>
-  💼 حجم الرهان المقترح: <b>2.00%</b>
-
-• <b>2026-12-14 | Serie A</b>
-  ⚽ Juventus vs Monza
-  🎯 <b>DNB Home [HOME]</b> | الثقة المعايَرة <b>85.2%</b> → الحد الأدنى ≥ <b>1.24</b> <i>(+6% أمان)</i>
-  📡 السعر الحي: <b>1.18</b> @ <b>1xBet</b> | Pinnacle: <code>1.13</code> | EV حي: <code>+0.5%</code> | ⏳ <b>WAIT FOR ODDS</b>
-  💼 حجم الرهان المقترح: <b>2.00%</b>
-
-📡 <i>الأسعار الحية مدمجة من The Odds API v4: ادخل فقط عند شارة ✅ LIVE +EV وتوفّر سعر ≥ الحد الأدنى (+6% هامش أمان).</i>
+<i>لا توجد فرص مستوفية لمعايير الثقة والقيمة لهذه الجولة.</i>
 ━━━━━━━━━━━━━━━━━━━━
 ⚡ <i>المحرك الكمي v4 (Matchweek Window + Time Decay xG + Platt Calibration + Live Fixtures)</i>
