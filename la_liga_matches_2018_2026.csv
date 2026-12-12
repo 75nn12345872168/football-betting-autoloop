@@ -3198,3 +3198,6 @@ season,season_label,date,isResult,home,away,home_id,away_id,goals_home,goals_awa
 2026,2026/2027,2026-12-06 17:30:00,True,Getafe,Valencia,,,0,3,,,3,0,1
 2026,2026/2027,2026-12-06 20:00:00,True,Atletico Madrid,Real Betis,,,5,6,,,11,1,1
 2026,2026/2027,2026-12-07 20:00:00,True,Sevilla,Malaga,,,6,1,,,7,1,1
+2026,2026/2027,2026-10-10 13:00:00,True,Rayo Vallecano,Athletic Club,,,0,5,0.81,2.0,5,0,1
+2026,2026/2027,2026-12-09 19:00:00,True,Rayo Vallecano,Athletic Club,,,0,5,,,5,0,1
+2026,2026/2027,2026-12-11 20:00:00,True,Elche,Sevilla,,,0,0,,,0,0,0
