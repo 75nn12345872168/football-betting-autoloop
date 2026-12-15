@@ -3201,3 +3201,13 @@ season,season_label,date,isResult,home,away,home_id,away_id,goals_home,goals_awa
 2026,2026/2027,2026-10-10 13:00:00,True,Rayo Vallecano,Athletic Club,,,0,5,0.81,2.0,5,0,1
 2026,2026/2027,2026-12-09 19:00:00,True,Rayo Vallecano,Athletic Club,,,0,5,,,5,0,1
 2026,2026/2027,2026-12-11 20:00:00,True,Elche,Sevilla,,,0,0,,,0,0,0
+2026,2026/2027,2026-12-12 13:00:00,True,Levante,Alaves,,,3,3,2.02,2.49,6,1,1
+2026,2026/2027,2026-12-12 15:15:00,True,Villarreal,Rayo Vallecano,,,2,0,1.93,1.53,2,0,0
+2026,2026/2027,2026-12-12 17:30:00,True,Malaga,Barcelona,,,0,6,1.11,4.14,6,0,1
+2026,2026/2027,2026-12-12 20:00:00,True,Real Betis,Racing Santander,,,1,1,2.94,1.52,2,1,0
+2026,2026/2027,2026-12-12 20:00:00,True,Real Betis,Real Racing Club de Santander,,,1,1,,,2,1,0
+2026,2026/2027,2026-12-13 13:00:00,True,Atletico Madrid,Valencia,,,2,2,0.63,1.12,4,1,1
+2026,2026/2027,2026-12-13 15:15:00,True,Deportivo La Coruna,Athletic Club,,,1,1,0.62,1.48,2,1,0
+2026,2026/2027,2026-12-13 17:30:00,True,Real Sociedad,Getafe,,,2,0,2.02,1.05,2,0,0
+2026,2026/2027,2026-12-13 20:00:00,True,Real Madrid,Osasuna,,,5,0,3.9,0.93,5,0,1
+2026,2026/2027,2026-12-14 20:00:00,True,Espanyol,Celta Vigo,,,1,1,2.6,1.28,2,1,0

@@ -28,10 +28,10 @@ date,home,away,goals_home,goals_away,xG_home,xG_away,source
 2026-09-06 19:45:00,Marseille,Paris FC,2,3,1.42,3.29,football-data.co.uk
 2026-09-11 19:45:00,Rennes,Marseille,1,0,1.89,1.34,football-data.co.uk
 2026-09-12 16:15:00,Strasbourg,Monaco,1,1,1.01,1.05,football-data.co.uk
-2026-09-12 19:45:00,Auxerre,Nice,1,0,1.74,1.08,football-data.co.uk
-2026-09-12 19:45:00,Le Havre,Angers,0,0,1.31,0.6,football-data.co.uk
-2026-09-12 19:45:00,Lorient,Toulouse,2,2,0.94,1.63,football-data.co.uk
 2026-09-12 19:45:00,Paris FC,Lyon,0,0,0.3,0.5,football-data.co.uk
+2026-09-12 19:45:00,Lorient,Toulouse,2,2,0.94,1.63,football-data.co.uk
+2026-09-12 19:45:00,Le Havre,Angers,0,0,1.31,0.6,football-data.co.uk
+2026-09-12 19:45:00,Auxerre,Nice,1,0,1.74,1.08,football-data.co.uk
 2026-09-13 14:00:00,Lille,Troyes,2,0,1.56,0.44,football-data.co.uk
 2026-09-13 16:15:00,Le Mans,Lens,2,2,2.58,1.62,football-data.co.uk
 2026-09-13 19:45:00,Brest,Paris Saint Germain,0,1,1.25,1.16,football-data.co.uk
@@ -76,8 +76,8 @@ date,home,away,goals_home,goals_away,xG_home,xG_away,source
 2026-10-30 20:05:00,Lille,Lens,1,0,1.63,0.19,football-data.co.uk
 2026-10-31 19:45:00,Troyes,Le Mans,2,0,2.02,0.2,football-data.co.uk
 2026-11-01 14:00:00,Strasbourg,Auxerre,5,1,2.82,0.47,football-data.co.uk
-2026-11-01 16:15:00,Paris FC,Monaco,3,1,2.15,0.67,football-data.co.uk
 2026-11-01 16:15:00,Lyon,Angers,2,0,2.36,0.75,football-data.co.uk
+2026-11-01 16:15:00,Paris FC,Monaco,3,1,2.15,0.67,football-data.co.uk
 2026-11-01 19:45:00,Marseille,Toulouse,2,0,1.29,1.9,football-data.co.uk
 2026-11-02 19:45:00,Lorient,Brest,0,2,1.74,1.31,football-data.co.uk
 2026-11-06 19:45:00,Toulouse,Strasbourg,3,1,1.18,0.75,football-data.co.uk
@@ -91,10 +91,10 @@ date,home,away,goals_home,goals_away,xG_home,xG_away,source
 2026-11-08 19:45:00,Lens,Marseille,1,2,2.05,2.19,football-data.co.uk
 2026-11-20 19:45:00,Troyes,Le Havre,3,1,,,espn
 2026-11-21 16:15:00,Nice,Paris Saint Germain,2,3,,,espn
+2026-11-21 19:45:00,Lens,Toulouse,1,1,,,espn
+2026-11-21 19:45:00,Lille,Lyon,0,1,,,espn
 2026-11-21 19:45:00,Strasbourg,Brest,0,1,,,espn
 2026-11-21 19:45:00,Monaco,Auxerre,1,1,,,espn
-2026-11-21 19:45:00,Lille,Lyon,0,1,,,espn
-2026-11-21 19:45:00,Lens,Toulouse,1,1,,,espn
 2026-11-22 14:00:00,Paris FC,Angers,4,0,,,espn
 2026-11-22 16:15:00,Lorient,Rennes,1,1,,,espn
 2026-11-22 19:45:00,Marseille,Le Mans,2,3,,,espn
@@ -117,3 +117,11 @@ date,home,away,goals_home,goals_away,xG_home,xG_away,source
 2026-12-06 16:15:00,Rennes,Brest,4,3,,,football-data.co.uk/fixtures
 2026-12-06 19:45:00,Marseille,Nice,1,0,,,football-data.co.uk/fixtures
 2026-12-11 19:45:00,Auxerre,Toulouse,1,1,,,football-data.co.uk/fixtures
+2026-12-12 16:15:00,Paris Saint Germain,Paris FC,2,0,3.03,1.06,football-data.co.uk/fixtures
+2026-12-12 19:45:00,Angers,Strasbourg,1,0,0.45,0.62,football-data.co.uk/fixtures
+2026-12-12 19:45:00,Brest,Troyes,0,1,1.49,1.69,football-data.co.uk/fixtures
+2026-12-12 19:45:00,Le Havre,Le Mans,2,0,1.03,0.95,football-data.co.uk/fixtures
+2026-12-12 19:45:00,Nice,Lens,1,2,1.28,2.04,football-data.co.uk/fixtures
+2026-12-13 14:00:00,Lorient,Lille,2,0,3.21,1.0,football-data.co.uk/fixtures
+2026-12-13 16:15:00,Rennes,Monaco,4,2,2.77,1.47,football-data.co.uk/fixtures
+2026-12-13 19:45:00,Lyon,Marseille,1,2,1.18,0.98,football-data.co.uk/fixtures
