@@ -1,22 +1,22 @@
 {
-  "generated_at": "2026-12-22T13:33:57.867920+00:00",
+  "generated_at": "2026-12-25T22:31:01.623231+00:00",
   "engine_version": "v4-alpha-promoted",
   "transparency_banner": {
     "valuation_basis": "Conservative Min Odds Floor (+6% EV Margin) · Kelly Weighted",
     "matchweek_window_rule": "Tue 00:00 UTC – Mon 23:59 UTC",
     "current_week": {
-      "matchweek_id": "MW-2026-12-22_to_2026-12-28",
-      "window_start": "2026-12-22",
-      "window_end": "2026-12-28",
-      "window_start_utc": "2026-12-22T00:00:00Z",
-      "window_end_utc": "2026-12-28T23:59:59Z",
-      "label": "2026-12-22 → 2026-12-28",
+      "matchweek_id": "MW-2026-12-29_to_2027-01-04",
+      "window_start": "2026-12-29",
+      "window_end": "2027-01-04",
+      "window_start_utc": "2026-12-29T00:00:00Z",
+      "window_end_utc": "2027-01-04T23:59:59Z",
+      "label": "2026-12-29 → 2027-01-04",
       "closed_at": null,
       "archive_status": "ACTIVE",
       "status": "PENDING",
-      "total_picks": 0,
+      "total_picks": 2,
       "settled_picks": 0,
-      "pending_picks": 0,
+      "pending_picks": 2,
       "wins": 0,
       "half_wins": 0,
       "losses": 0,
@@ -30,8 +30,8 @@
       "closing_odds_roi_pct": null,
       "closing_odds_sample_n": 0,
       "executable_picks": 0,
-      "no_fill_picks": 0,
-      "pending_price_picks": 0,
+      "no_fill_picks": 1,
+      "pending_price_picks": 1,
       "executable_summary": {
         "settled_picks": 0,
         "wins": 0,
@@ -92,7 +92,7 @@
   },
   "live_odds_meta": {
     "provider": "the-odds-api-v4",
-    "live_priced_count": 0,
+    "live_priced_count": 1,
     "live_actionable_count": 0
   },
   "min_confidence_pct": 60.0,
@@ -138,8 +138,8 @@
       "n": 760
     },
     "la liga": {
-      "mu_home": 1.587,
-      "mu_away": 1.29,
+      "mu_home": 1.588,
+      "mu_away": 1.289,
       "rho": -0.05,
       "status": "cached",
       "n": 760
@@ -152,6 +152,59 @@
       "n": 760
     }
   },
-  "count": 0,
-  "predictions": []
+  "count": 2,
+  "predictions": [
+    {
+      "date": "2026-12-30 19:30:00",
+      "matchweek_id": "MW-2026-12-29_to_2027-01-04",
+      "league": "EPL",
+      "home": "Manchester United",
+      "away": "Sunderland",
+      "market": "DNB Home",
+      "selection_side": "HOME",
+      "p_model": 0.6551,
+      "p_calibrated": 0.7042,
+      "price_type": "model",
+      "min_odds": 1.51,
+      "market_odds": 1.51,
+      "ev_percent": 6.33,
+      "stake_kelly": 0.02,
+      "live_best_odds": 1.28,
+      "live_best_bookmaker": "Smarkets",
+      "live_pinnacle_odds": 1.23,
+      "live_ev_pct": -9.86,
+      "is_live_actionable": false,
+      "execution_status": "NO_FILL",
+      "expected_goals": {
+        "home": 1.699,
+        "away": 1.179
+      }
+    },
+    {
+      "date": "2027-01-01 20:00:00",
+      "matchweek_id": "MW-2026-12-29_to_2027-01-04",
+      "league": "EPL",
+      "home": "Leeds",
+      "away": "Everton",
+      "market": "DNB Home",
+      "selection_side": "HOME",
+      "p_model": 0.6867,
+      "p_calibrated": 0.7469,
+      "price_type": "model",
+      "min_odds": 1.42,
+      "market_odds": 1.42,
+      "ev_percent": 6.06,
+      "stake_kelly": 0.02,
+      "live_best_odds": null,
+      "live_best_bookmaker": null,
+      "live_pinnacle_odds": null,
+      "live_ev_pct": null,
+      "is_live_actionable": false,
+      "execution_status": "PENDING_PRICE",
+      "expected_goals": {
+        "home": 1.597,
+        "away": 1.005
+      }
+    }
+  ]
 }
