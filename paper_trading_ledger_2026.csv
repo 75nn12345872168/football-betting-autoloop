@@ -64,3 +64,6 @@ Date,League,HomeTeam,AwayTeam,Market,Selection,Calibrated_Prob,Min_Odds,Market_O
 2027-01-03 15:15:00,La Liga,Real Madrid,Getafe,DNB Home,HOME,0.933,1.14,,1.04,NO_FILL,0.015,PENDING,
 2027-01-03 16:30:00,EPL,Manchester City,Tottenham,DNB Home,HOME,0.8008,1.32,,1.29,NO_FILL,0.015,PENDING,
 2027-01-03 17:00:00,Serie A,Parma Calcio 1913,Napoli,1X2 Away Win,AWAY,0.644,1.65,,1.44,NO_FILL,0.015,PENDING,
+2027-01-05 17:30:00,Serie A,Venezia,Roma,1X2 Away Win,AWAY,0.6363,1.67,,1.57,NO_FILL,0.0188,PENDING,
+2027-01-05 19:30:00,EPL,Arsenal,Brentford,DNB Home,HOME,0.8209,1.29,,,PENDING_PRICE,0.0188,PENDING,
+2027-01-05 19:45:00,Serie A,AC Milan,Fiorentina,DNB Home,HOME,0.7219,1.47,,1.38,NO_FILL,0.0188,PENDING,
